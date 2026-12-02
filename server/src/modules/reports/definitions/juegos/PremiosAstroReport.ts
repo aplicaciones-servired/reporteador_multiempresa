@@ -12,7 +12,7 @@ export class PremiosAstroReport extends BaseReport<ReportExecutionInput> {
   public readonly metadata: ReportMetadata = {
     slug: 'premios-astro',
     module: 'Astro',
-    name: 'Premios Astro',
+    name: 'Premios Pagados x Serie',
     description: 'Consulta premios de Astro por serie/número y fecha de pago desde.',
     oracleSource: 'replica',
     inputSchema: 'single_date_serie',
