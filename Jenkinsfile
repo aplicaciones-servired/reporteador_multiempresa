@@ -29,6 +29,11 @@ pipeline {
       defaultValue: true,
       description: 'Fallar el pipeline si npm audit detecta vulnerabilidades high o critical en producción'
     )
+    booleanParam(
+      name: 'PULL_BASE_IMAGES',
+      defaultValue: false,
+      description: 'Forzar descarga de imágenes base actualizadas (docker build --pull)'
+    )
   }
 
   environment {
@@ -219,15 +224,20 @@ EOF
 
             docker compose config -q
 
+            PULL_FLAG=""
+            if [ "${PULL_BASE_IMAGES:-false}" = "true" ]; then
+              PULL_FLAG="--pull"
+            fi
+
             docker build \
-              --pull \
+              ${PULL_FLAG} \
               --build-arg ORACLE_INSTANTCLIENT_URL="${ORACLE_INSTANTCLIENT_URL}" \
               -t "${SERVER_IMAGE_REPO}:${IMAGE_TAG}" \
               -t "${SERVER_IMAGE_REPO}:latest" \
               ./server
 
             docker build \
-              --pull \
+              ${PULL_FLAG} \
               --build-arg PUBLIC_API_URL="${PUBLIC_API_URL_VALUE}" \
               --build-arg PUBLIC_LOGIN_API_URL="${PUBLIC_LOGIN_API_URL_VALUE}" \
               -t "${WEB_IMAGE_REPO}:${IMAGE_TAG}" \
